@@ -107,8 +107,9 @@ Four runtime classes in the `PlayerCoordinatesHud` namespace:
   hides the readout behind any menu. `ModObjectLoaded` captures the HUD prefab
   by GameObject name (`"PlayerCoordinatesHUD"`) — routed this way, **not** via
   CoreLib's `UserInterfaceModule.RegisterModUI`, because that path hides the UI
-  on `HideAllInventoryAndCraftingUI`, the opposite of this mod's always-on
-  intent. `Update` lazily instantiates the captured prefab under
+  on `TryHideAllInventoryAndCraftingUI` (`HideAllInventoryAndCraftingUI` before
+  1.3), the opposite of this mod's always-on intent. `Update` lazily
+  instantiates the captured prefab under
   `Manager.ui.chestInventoryUI.transform.parent` once the UIManager hierarchy
   exists (same pattern as the sibling HUD mods), then feeds the local player's
   world position into `CoordinatesHud.Render` every frame. Re-instantiation is
