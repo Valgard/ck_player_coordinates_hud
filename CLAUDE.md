@@ -320,7 +320,7 @@ dependency.
 ## Publishing to mod.io
 
 `../utils/upload.sh` publishes this mod via the shared
-`CoreKeeperModUtils.CLIPublishHelper.Publish` Editor class. The version comes
+`CoreKeeperModUtils.CLIPublishHelper.PublishVerified` Editor class. The version comes
 from the topmost `## [x.y.z]` entry of `CHANGELOG.md`; the profile logo is
 `unity/PlayerCoordinatesHud/Editor/logo.png`; the real mod ID lives in
 `unity/PlayerCoordinatesHud/Editor/PlayerCoordinatesHud_modio.asset`, written
