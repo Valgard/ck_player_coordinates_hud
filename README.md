@@ -12,7 +12,7 @@ playing.
 ## Features
 
 - **Always-on readout.** Your current tile coordinates and straight-line
-  distance to the world origin (The Core), updating as you move.
+  distance to the world origin, just south of the Core, updating as you move.
 - **Same format as the map.** `x, z (distance)` — identical numbers to what
   the map view shows for the same tile, so the two are directly comparable.
 - **Pick where it sits.** Any of the four screen corners, or below the

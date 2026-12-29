@@ -6,7 +6,7 @@ namespace PlayerCoordinatesHud
 {
     /// <summary>
     /// Always-on HUD readout showing the player's floored world coordinates and the straight-line
-    /// distance to the world origin (The Core), in CK's own map format: <c>123, -456 (478)</c>.
+    /// distance to the world origin (four tiles south of the Core), in CK's own map format: <c>123, -456 (478)</c>.
     /// Its placement is a player setting: four corners plus a spot below the minimap. All anchors are
     /// constants; what varies at runtime is which of them applies — the below-minimap spot steps aside
     /// to the top-right corner while the minimap is not drawn, it steps below CK's PvP label when a

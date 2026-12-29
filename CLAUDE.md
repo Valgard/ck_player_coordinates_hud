@@ -218,7 +218,7 @@ were caught here.
   `CoordinatesHud.Render` floors both axes with
   `(int)math.floor(playerWorldPos.x/.z)`. A cast truncates toward zero, so a
   position like `-14.3` casts to `-14` but floors to `-15` — a one-tile
-  discrepancy that only shows up west/north of the Core, exactly where a tester
+  discrepancy that only shows up west/south of the origin, exactly where a tester
   is unlikely to look first. CK's own `CoordinatesUI` floors too, so this keeps
   the two surfaces in exact agreement. The distance is then computed from the
   **already-floored integers** (`sqrt(x*x + z*z)`, both `int`) and formatted
