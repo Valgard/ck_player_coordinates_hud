@@ -8,7 +8,7 @@ Core Keeper only shows coordinates inside the map view, and only for wherever yo
 
 [h2]Settings[/h2]
 
-Open Options → Mod settings to move the readout, hide the position marker, or switch it off entirely — no config files.
+Open Options → Mod settings to move the readout, hide the position marker, or switch it off entirely — no config files. Set [b]Coordinates[/b] to "Block" to see the block you are standing on instead of the map's rounded-down number; it can then be 1 higher than the map.
 
 [hr][/hr]
 

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace PlayerCoordinatesHud
 {
     /// <summary>
-    /// Always-on HUD readout showing the player's floored world coordinates and the straight-line
+    /// Always-on HUD readout showing the player's world coordinates as whole numbers and the straight-line
     /// distance to the world origin (four tiles south of the Core), in CK's own map format: <c>123, -456 (478)</c>.
     /// Its placement is a player setting: four corners plus a spot below the minimap. All anchors are
     /// constants; what varies at runtime is which of them applies — the below-minimap spot steps aside
@@ -883,7 +883,7 @@ namespace PlayerCoordinatesHud
         /// <summary>
         /// Paint the readout for the given player world position. Called every frame from
         /// <see cref="PlayerCoordinatesHudMod.Update"/>, but only actually renders when the string
-        /// changed (i.e. when the player crossed a tile boundary).
+        /// changed (when a coordinate reached the next whole number, or the rounding setting changed).
         /// </summary>
         public void Render(float3 playerWorldPos)
         {
@@ -891,12 +891,16 @@ namespace PlayerCoordinatesHud
                 return;
 
             // CK's world is the XZ plane — .y is height (~0) and is not a map axis.
-            // floor, NOT an (int) cast: they differ for negative coordinates, which are ordinary
-            // here (-14.3 floors to -15, casts to -14), and CK's own CoordinatesUI floors too.
-            int x = (int)math.floor(playerWorldPos.x);
-            int z = (int)math.floor(playerWorldPos.z);
+            // Never an (int) cast: it differs for negative coordinates, which are ordinary here
+            // (-14.3 floors to -15, casts to -14). By default floor, because CK's own CoordinatesUI
+            // floors; Block uses math.round, the call behind CK's RoundToInt2, so that it names
+            // the block CK assigns the position to, ties included.
+            float2 position = playerWorldPos.xz;
+            float2 whole = ModConfig.Instance.coordinates == ModConfig.Coordinates.Block ? math.round(position) : math.floor(position);
+            int x = (int)whole.x;
+            int z = (int)whole.y;
 
-            // Distance is computed from the FLOORED integers, exactly as CK does it, so the two
+            // Distance is computed from the whole numbers shown, exactly as CK does it, so the two
             // surfaces agree on the arithmetic. Formatted with "F0" rather than rounded to an int:
             // that is literally CK's own call, so there is no rounding-mode question to get wrong.
             float dist = math.sqrt((float)x * x + (float)z * z);

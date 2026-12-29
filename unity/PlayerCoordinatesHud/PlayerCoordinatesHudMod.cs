@@ -32,11 +32,11 @@ namespace PlayerCoordinatesHud
             // Section uses the default AsDeclared sort, so builder-call order IS render order.
             // No RequiresRestart on any of them: every setting is read live every frame by
             // CoordinatesHud (visibility in LateUpdate, placement in ApplyPosition, the marker in
-            // ApplyIcon), so a change takes effect the moment the menu closes — not while it is open,
-            // since the readout hides behind any menu.
+            // ApplyIcon, the rounding in Render), so a change takes effect the moment the menu closes —
+            // not while it is open, since the readout hides behind any menu.
             //
-            // The options come from the enum itself rather than a hand-written array, so a new
-            // Position member appears in the menu automatically. Declaration order is menu order, and
+            // The options come from the enums themselves rather than hand-written arrays, so a new
+            // member appears in the menu automatically. Declaration order is menu order, and
             // ModConfig.Position.BottomLeft is deliberately first: it is both the default and
             // default(Position), so there is no unreachable zero value.
             ModSettings
@@ -44,14 +44,20 @@ namespace PlayerCoordinatesHud
                 .Hint("Show your position and distance from the Core on the HUD.")
                 .Toggle(out var en, "enabled", ModConfig.DefaultEnabled)
                 .Choice(out var position, "position", (ModConfig.Position[])System.Enum.GetValues(typeof(ModConfig.Position)), ModConfig.DefaultPosition)
+                .Choice(
+                    out var coordinates,
+                    "coordinates",
+                    (ModConfig.Coordinates[])System.Enum.GetValues(typeof(ModConfig.Coordinates)),
+                    ModConfig.DefaultCoordinates
+                )
                 .Toggle(out var showIcon, "showIcon", ModConfig.DefaultShowIcon)
                 .Build();
-            // Named arguments, because two of the three handles are SettingHandle<bool> with the same
+            // Named arguments, because two of the handles are SettingHandle<bool> with the same
             // default: swapping them compiles, passes both guards, and logs a plausible line. It would
             // only surface once a player flips one switch and the other one moves.
-            ModConfig.Instance.Bind(enabled: en, position: position, showIcon: showIcon);
+            ModConfig.Instance.Bind(enabled: en, position: position, showIcon: showIcon, coordinates: coordinates);
             Debug.Log(
-                $"[PlayerCoordinatesHud] Settings bound. enabled={ModConfig.Instance.enabled}, position={ModConfig.Instance.position}, showIcon={ModConfig.Instance.showIcon}"
+                $"[PlayerCoordinatesHud] Settings bound. enabled={ModConfig.Instance.enabled}, position={ModConfig.Instance.position}, showIcon={ModConfig.Instance.showIcon}, coordinates={ModConfig.Instance.coordinates}"
             );
         }
 

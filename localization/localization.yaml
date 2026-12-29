@@ -23,6 +23,10 @@ PlayerCoordinatesHud-Config:
     hint: "Choice label - where on the HUD the readout is drawn."
     en: "Position"
     de: "Position"
+  coordinates:
+    hint: "Choice label - which whole number is shown for the player's position."
+    en: "Coordinates"
+    de: "Koordinaten"
   showIcon:
     hint: "Toggle label - draws the position marker left of the coordinates."
     en: "Show icon"
@@ -52,3 +56,14 @@ PlayerCoordinatesHud-Config/position:
     hint: "Position option - sits under the minimap, and uses the top-right corner while the minimap is off screen."
     en: "Below minimap"
     de: "Unter der Minimap"
+
+# Choice option labels for `coordinates`; the leaves are ModConfig.Coordinates tokens, as above.
+PlayerCoordinatesHud-Config/coordinates:
+  Map:
+    hint: "Coordinates option - the default: rounds down like the game's own map readout."
+    en: "Map"
+    de: "Karte"
+  Block:
+    hint: "Coordinates option - the block the player is standing on."
+    en: "Block"
+    de: "Block"

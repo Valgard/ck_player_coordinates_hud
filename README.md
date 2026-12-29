@@ -14,7 +14,10 @@ playing.
 - **Always-on readout.** Your current tile coordinates and straight-line
   distance to the world origin, just south of the Core, updating as you move.
 - **Same format as the map.** `x, z (distance)` — identical numbers to what
-  the map view shows for the same tile, so the two are directly comparable.
+  the map view shows for the same spot, so the two are directly comparable.
+- **Or the block you stand on.** The map rounds down, so its number changes in
+  the middle of a block. Set **Coordinates** to *Block* to always see the
+  block you are standing on; it can then be 1 higher than the map's number.
 - **Pick where it sits.** Any of the four screen corners, or below the
   minimap — lined up with the game's own UI edges. The below-minimap position
   moves to the top-right corner whenever the minimap is not on screen, so it
@@ -32,8 +35,8 @@ playing.
 - **A position marker beside the numbers**, modelled on the one the game puts
   on your position on the map. Switch it off if you prefer the numbers alone.
 - **Configurable in-game.** Open **Options → Mod settings** to change the
-  position, hide the marker, or switch the readout off entirely. No config
-  files.
+  position, choose what the coordinates stand for, hide the marker, or switch
+  the readout off entirely. No config files.
 - **English and German.** The settings labels and hint follow the in-game
   language.
 

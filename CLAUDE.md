@@ -10,10 +10,10 @@ distance from the Core** on the HUD, in Core Keeper's own map format
 (`x, z (distance)`, e.g. `57, -24 (62)`). Vanilla only shows coordinates inside
 the map view, and only for the mouse cursor, never for the player. Player-facing
 settings — an `Enabled` toggle, a `Position` choice (four corners plus
-below-the-minimap) and a `Show icon` toggle for the marker beside the numbers —
-via the Mod Settings Menu framework.
-Hard-depends on CoreLib + Mod Settings Menu. Personal-use, non-commercial
-(Pugstorm EULA).
+below-the-minimap), a `Coordinates` choice (round down like the map, or name the
+block stood on) and a `Show icon` toggle for the marker beside the numbers — via
+the Mod Settings Menu framework. Hard-depends on CoreLib + Mod Settings Menu.
+Personal-use, non-commercial (Pugstorm EULA).
 
 The parent `../CLAUDE.md` holds the mod-agnostic SDK/CrossOver guidance shared
 with the sibling mods.
@@ -48,13 +48,18 @@ command grep -E "PlayerCoordinatesHud|CompileFailed|safetyCheck|error CS" "$L" |
 ```
 
 Expected: `Successfully compiled PlayerCoordinatesHud safetyCheck=True`, zero
-`CompileFailed`, zero `error CS`. Then in-game: the readout appears
-bottom-left, updates as you move, survives hiding/showing (inventory open-
-close, `Enabled` off-on), stays hidden through both load screens and the
-intro cutscene, and its numbers agree with the map view (Tab) for the same
-tile. The full list was walked on Core Keeper 1.2.1.5. On 1.3.0.2 only the
-first steps are confirmed — the 1.2-built release compiles, loads and shows the
-readout; the rest is unchecked there.
+`CompileFailed`, zero `error CS`. Then in-game: the readout appears bottom-left,
+updates as you move, survives hiding/showing (inventory open-close, `Enabled`
+off-on), stays hidden through both load screens and the intro cutscene, and with
+`Coordinates` on *Map* its numbers agree with the map view (Tab) at the
+player's marker. The full list was walked on Core Keeper 1.2.1.5. On 1.3.0.2
+only the first steps are confirmed — the 1.2-built release compiles, loads and
+shows the readout; the rest is unchecked there.
+
+**`Coordinates` needs one walk along an axis.** Stand on a block next to
+something with a visible edge and cross it slowly. *Block* changes at the
+block's edge and never within it; *Map* changes in the middle. Do it
+once west or south of the Core, where the numbers are negative.
 
 **Placement needs its own pass.** The anchors (`LeftEdgeX`, `RightEdgeX`,
 `TopY`, `BottomY`, `MinimapBottomY`) were read off the vanilla prefab, never
@@ -98,16 +103,17 @@ Four runtime classes in the `PlayerCoordinatesHud` namespace:
 
 - **`PlayerCoordinatesHudMod` (`IMod`)** — bootstrap. `Init` registers the Mod
   Settings section (a `Toggle` for `enabled`, default on, a `Choice` for
-  `position`, default `BottomLeft`, and a `Toggle` for `showIcon`, default on)
-  and binds the handles into `ModConfig` — **by name**, because two of the three
-  are `SettingHandle<bool>` with the same default, so a swap would compile,
-  clear both guards and log a plausible line. None of them is marked
-  `RequiresRestart`: all are read live every frame, so a change takes effect the
-  moment the menu closes — **not** while it is open, since the visibility gate
-  hides the readout behind any menu. `ModObjectLoaded` captures the HUD prefab
-  by GameObject name (`"PlayerCoordinatesHUD"`) — routed this way, **not** via
-  CoreLib's `UserInterfaceModule.RegisterModUI`, because that path hides the UI
-  on `TryHideAllInventoryAndCraftingUI` (`HideAllInventoryAndCraftingUI` before
+  `position`, default `BottomLeft`, one for `coordinates`, default `Map`,
+  and a `Toggle` for `showIcon`, default on) and binds the handles into
+  `ModConfig` — **by name**, because two of them are `SettingHandle<bool>` with
+  the same default, so a swap would compile, clear both guards and log a
+  plausible line. None of them is marked `RequiresRestart`: all are read live
+  every frame, so a change takes effect the moment the menu closes — **not**
+  while it is open, since the visibility gate hides the readout behind any menu.
+  `ModObjectLoaded` captures the HUD prefab by GameObject name
+  (`"PlayerCoordinatesHUD"`) — routed this way, **not** via CoreLib's
+  `UserInterfaceModule.RegisterModUI`, because that path hides the UI on
+  `TryHideAllInventoryAndCraftingUI` (`HideAllInventoryAndCraftingUI` before
   1.3), the opposite of this mod's always-on intent. `Update` lazily
   instantiates the captured prefab under
   `Manager.ui.chestInventoryUI.transform.parent` once the UIManager hierarchy
@@ -120,13 +126,14 @@ Four runtime classes in the `PlayerCoordinatesHud` namespace:
   `Instance`-based gate would then re-instantiate the prefab every frame.
 - **`ModConfig`** — the settings adapter. The player-facing knobs: `enabled`
   (Toggle, default `true`), `position` (Choice over the `Position` enum, default
-  `BottomLeft`) and `showIcon` (Toggle, default `true`), read from bound
+  `BottomLeft`), `coordinates` (Choice over the `Coordinates` enum, default
+  `Map`) and `showIcon` (Toggle, default `true`), read from bound
   `SettingHandle`s (`ModConfig.Bind`, called once from `Init`). Singleton shape
   mirrors the sibling mods (`ModConfig.Instance.enabled`). Before `Bind` is
   called (the brief pre-load window), the getters fall back to those defaults.
-  **The `Position` member names are persisted data, not just identifiers** —
+  **The enums' member names are persisted data, not just identifiers** —
   `Choice` stores a setting as `value.ToString()` and resolves its label as
-  `PlayerCoordinatesHud-Config/position/<name>`, so renaming one silently resets
+  `PlayerCoordinatesHud-Config/<key>/<name>`, so renaming one silently resets
   every player who chose it and drops its localization.
 - **`CoordinatesHud : UIelement`** — owns the two `PugText`s (`coordinateText`
   white foreground, `coordinateTextOutline` black drop-shadow, offset 1px
@@ -214,17 +221,19 @@ were caught here.
   back on. Hidden once (inventory open, a menu, `Enabled` toggled off), gone
   for the rest of the session. Any prefab rework must keep the toggled
   GameObject a *child* of the component's own root, never the root itself.
-- **`math.floor`, never an `(int)` cast — and never round.**
-  `CoordinatesHud.Render` floors both axes with
-  `(int)math.floor(playerWorldPos.x/.z)`. A cast truncates toward zero, so a
-  position like `-14.3` casts to `-14` but floors to `-15` — a one-tile
-  discrepancy that only shows up west/south of the origin, exactly where a tester
-  is unlikely to look first. CK's own `CoordinatesUI` floors too, so this keeps
-  the two surfaces in exact agreement. The distance is then computed from the
-  **already-floored integers** (`sqrt(x*x + z*z)`, both `int`) and formatted
-  with `.ToString("F0")` rather than rounded — that formatting choice is also
-  copied directly from CK's own call, so there is no independent rounding-mode
-  decision to get wrong.
+- **`math.floor` by default, `math.round` for `Block`, never an `(int)`
+  cast.** Whole numbers are block centres in CK (block 5 spans 4.5 to 5.5), so
+  flooring changes the number mid-block; `Block` rounds with the same call
+  as CK's `RoundToInt2` and names the block CK assigns the position to.
+  `CoordinatesHud.Render` floors both axes otherwise. A cast truncates toward
+  zero, so a position like `-14.3` casts to `-14` but floors to `-15` — a
+  one-tile discrepancy that only shows up west/south of the origin, exactly
+  where a tester is unlikely to look first. CK's own `CoordinatesUI` floors too,
+  so this keeps the two surfaces in exact agreement, which is why it stays the
+  default. The distance is then computed from the **whole numbers shown**
+  (`sqrt(x*x + z*z)`, both `int`) and formatted with `.ToString("F0")` rather
+  than rounded — that formatting choice is also copied directly from CK's own
+  call, so there is no independent rounding-mode decision to get wrong.
 - **`maxWidth` must stay `0` on both `PugText`s.** Any non-zero value routes
   every `Render` call through CK's `PugFont` word-wrap path
   (`AddNewLinesToLinesExceedingMaxWidth`), which throws

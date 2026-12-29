@@ -12,6 +12,9 @@ current position on screen, permanently.
 - Always-on world coordinates and distance from the Core, updating live as
   you move — no need to open the map.
 - Same numbers the map itself uses: `x, z (distance)`, e.g. `57, -24 (62)`.
+- Prefer the block you're standing on? The map rounds down, so its number
+  changes in the middle of a block. Set **Coordinates** to *Block* and the
+  readout names your block instead; it can then be 1 higher than the map.
 - Put it where you want it: any of the four screen corners, or below the
   minimap — lined up with the game's own UI edges. The below-minimap option
   steps aside to the top-right corner whenever the minimap isn't on screen, so
@@ -28,7 +31,8 @@ current position on screen, permanently.
 - A position marker beside the numbers, modelled on the one the game puts on
   your position on the map. Switch it off if you prefer the numbers alone.
 - Configurable in-game. Open **Options → Mod settings** to move the readout,
-  hide the marker, or switch it off entirely. No config files.
+  choose what the coordinates stand for, hide the marker, or switch it off
+  entirely. No config files.
 - English & German, following your in-game language.
 
 ## Requirements

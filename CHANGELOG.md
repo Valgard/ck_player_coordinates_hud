@@ -2,6 +2,16 @@
 
 All notable changes to this mod are documented here.
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- **Choose what the coordinates stand for.** The new setting **Coordinates**
+  offers *Map*, which is how it always worked and stays the default,
+  and *Block*. The game's map rounds your position down, so its number
+  changes in the middle of a block. *Block* always names the block you are
+  standing on, and can therefore be 1 higher than the map's number.
+
 ## [1.1.0] - 2026-08-24
 
 ### Added
